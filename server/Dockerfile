@@ -1,7 +1,7 @@
 # Build context is the repository root:
 #   docker build -f server/Dockerfile -t ghcr.io/adrianjost/tickover-server .
 # The web page is the same on every platform, so it is built natively.
-FROM --platform=$BUILDPLATFORM oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c40680e597228ec6070a AS web
+FROM --platform=$BUILDPLATFORM oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS web
 WORKDIR /src
 COPY src ./src
 COPY macos/Tickover/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png ./icon.png
@@ -12,7 +12,7 @@ RUN bun build src/web/index.ts --target=browser --outdir=/public \
   && version=$(cat /public/* | sha256sum | cut -c1-12) \
   && sed -i "s/__VERSION__/$version/" /public/sw.js
 
-FROM oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c40680e597228ec6070a
+FROM oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b
 RUN apk add --no-cache su-exec
 WORKDIR /app
 COPY server/server.ts server/entrypoint.sh ./
