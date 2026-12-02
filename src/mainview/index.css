@@ -533,11 +533,7 @@ button {
 }
 
 .hero-stat-value {
-  font-family:
-    ui-rounded,
-    -apple-system,
-    system-ui,
-    sans-serif;
+  font-family: ui-rounded, -apple-system, system-ui, sans-serif;
   font-size: 22px;
   font-weight: 700;
   line-height: 1.2;
@@ -567,11 +563,7 @@ button {
 }
 
 .hero-value {
-  font-family:
-    ui-rounded,
-    -apple-system,
-    system-ui,
-    sans-serif;
+  font-family: ui-rounded, -apple-system, system-ui, sans-serif;
   font-size: 46px;
   font-weight: 700;
   line-height: 1.1;
