@@ -4,6 +4,7 @@ import { formatTime, parseTime } from "./time-format.ts";
 
 const DAYS_PER_PAGE = 30;
 const MINUTE = 60 * 1000;
+const DAYS_AHEAD = 365;
 
 function el<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -20,6 +21,12 @@ function addDays(date: Date, days: number): Date {
   const result = new Date(date);
   result.setDate(result.getDate() + days);
   return result;
+}
+
+/** Calendar days from `from` to `to` in the local time zone. */
+function daysBetween(from: Date, to: Date): number {
+  const midnight = (date: Date) => new Date(`${isoDate(date)}T00:00`).getTime();
+  return Math.round((midnight(to) - midnight(from)) / 86_400_000);
 }
 
 function formatDuration(ms: number, withSeconds = false): string {
@@ -41,6 +48,7 @@ function dayHeading(day: string): string {
   const today = isoDate(new Date());
   if (day === today) return "Today";
   if (day === isoDate(addDays(new Date(), -1))) return "Yesterday";
+  if (day === isoDate(addDays(new Date(), 1))) return "Tomorrow";
   return new Date(`${day}T00:00`).toLocaleDateString([], {
     weekday: "short",
     day: "numeric",
@@ -67,6 +75,7 @@ export function initializeTracking({ alwaysShowEntries = false, assumeEnabled = 
   const form = el<HTMLFormElement>("#entry-form");
   const dialogTitle = el<HTMLHeadingElement>("#entry-dialog-title");
   const dateInput = el<HTMLInputElement>("#entry-date");
+  const endDateInput = el<HTMLInputElement>("#entry-end-date");
   const startInput = el<HTMLInputElement>("#entry-start");
   const endInput = el<HTMLInputElement>("#entry-end");
   const durationLabel = el<HTMLSpanElement>("#entry-duration");
@@ -179,7 +188,8 @@ export function initializeTracking({ alwaysShowEntries = false, assumeEnabled = 
     const today = new Date();
     entries = await bridge.listEntries({
       startDate: isoDate(addDays(today, -(daysShown - 1))),
-      endDate: isoDate(today),
+      // Entries can be planned ahead, so the list also shows the coming year.
+      endDate: isoDate(addDays(today, DAYS_AHEAD)),
     });
     renderEntries();
   }
@@ -254,7 +264,10 @@ export function initializeTracking({ alwaysShowEntries = false, assumeEnabled = 
     row.type = "button";
     row.className = "row entry-row";
     row.innerHTML = `<span class="entry-span"></span><span class="entry-total"></span>`;
-    const until = end ? formatTime(new Date(end)) : "now";
+    let until = end ? formatTime(new Date(end)) : "now";
+    // An entry that ends on a later day, e.g. overnight: "22:00 – 06:00 +1".
+    const days = end ? daysBetween(new Date(start), new Date(end)) : 0;
+    if (days > 0) until += ` +${days}`;
     row.children[0]!.textContent = `${formatTime(new Date(start))} – ${until}`;
     row.children[1]!.textContent = formatDuration(ms);
     return row;
@@ -290,23 +303,28 @@ export function initializeTracking({ alwaysShowEntries = false, assumeEnabled = 
 
   // ─── Editor ────────────────────────────────────────────────────────────
 
-  function timeOn(input: HTMLInputElement): Date | null {
+  function timeOn(input: HTMLInputElement, day = dateInput): Date | null {
     const time = parseTime(input.value);
-    if (!time || !dateInput.value) return null;
-    const date = new Date(`${dateInput.value}T00:00`);
+    if (!time || !day.value) return null;
+    const date = new Date(`${day.value}T00:00`);
     date.setHours(time.hours, time.minutes);
     return date;
   }
 
-  /** Start and end as dates; an end before the start is on the next day. */
+  /** Start and end as dates; the end is on its own date, which can be any later day. */
   function editedTimes(): { start: Date; end: Date | null } | null {
     const start = timeOn(startInput);
     if (!start) return null;
     if (!endInput.value.trim()) return { start, end: null };
-    let end = timeOn(endInput);
-    if (!end) return null;
-    if (end <= start) end = addDays(end, 1);
-    return { start, end };
+    const end = timeOn(endInput, endDateInput.value ? endDateInput : dateInput);
+    return end ? { start, end } : null;
+  }
+
+  /** An end time before the start on the same date means the next day, e.g. 22:00 – 06:00. */
+  function rollOvernightEnd() {
+    const times = editedTimes();
+    if (!times?.end || endDateInput.value !== dateInput.value || times.end > times.start) return;
+    endDateInput.value = isoDate(addDays(times.end, 1));
   }
 
   function updateDuration() {
@@ -315,10 +333,10 @@ export function initializeTracking({ alwaysShowEntries = false, assumeEnabled = 
       durationLabel.textContent = editing?.end === null ? "Running" : "";
       return;
     }
-    durationLabel.textContent = times?.end
-      ? formatDuration(times.end.getTime() - times.start.getTime()) +
-        (isoDate(times.end) !== isoDate(times.start) ? " (next day)" : "")
-      : "";
+    durationLabel.textContent =
+      times?.end && times.end > times.start
+        ? formatDuration(times.end.getTime() - times.start.getTime())
+        : "";
   }
 
   function openEditor(entry: TrackedEntry | null) {
@@ -328,6 +346,8 @@ export function initializeTracking({ alwaysShowEntries = false, assumeEnabled = 
     dialogTitle.textContent =
       entry?.end === null ? "Running timer" : entry ? "Edit time entry" : "Add time entry";
     dateInput.value = isoDate(start);
+    startDate = dateInput.value;
+    endDateInput.value = isoDate(end ?? start);
     startInput.value = formatTime(start);
     endInput.value = end ? formatTime(end) : "";
     endInput.required = entry?.end !== null;
@@ -341,9 +361,22 @@ export function initializeTracking({ alwaysShowEntries = false, assumeEnabled = 
     startInput.select();
   }
 
-  for (const input of [dateInput, startInput, endInput]) {
+  for (const input of [dateInput, endDateInput, startInput, endInput]) {
     input.addEventListener("input", updateDuration);
   }
+  // Moving the start to another day moves the end along, so the entry keeps its length.
+  let startDate = "";
+  dateInput.addEventListener("change", () => {
+    if (startDate && dateInput.value && endDateInput.value) {
+      const shift = daysBetween(
+        new Date(`${startDate}T00:00`),
+        new Date(`${dateInput.value}T00:00`),
+      );
+      endDateInput.value = isoDate(addDays(new Date(`${endDateInput.value}T00:00`), shift));
+    }
+    startDate = dateInput.value;
+    updateDuration();
+  });
   // Shows a time typed as e.g. "930" the way the setting writes it; the arrow keys nudge it.
   for (const input of [startInput, endInput]) {
     input.title = "↑ ↓ changes it by a minute, with Shift by an hour";
@@ -360,6 +393,8 @@ export function initializeTracking({ alwaysShowEntries = false, assumeEnabled = 
     input.addEventListener("blur", () => {
       const date = timeOn(input);
       if (date) input.value = formatTime(date);
+      rollOvernightEnd();
+      updateDuration();
     });
   }
   el<HTMLButtonElement>("#entry-cancel").addEventListener("click", () => dialog.close());
@@ -380,17 +415,19 @@ export function initializeTracking({ alwaysShowEntries = false, assumeEnabled = 
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    rollOvernightEnd();
     const times = editedTimes();
     if (!times) {
       errorLabel.textContent = "Enter times like 14:30 or 2:30 PM.";
       return;
     }
-    if (times.end && times.end.getTime() > Date.now() + MINUTE) {
-      errorLabel.textContent = "The end can't be in the future.";
+    if (times.end && times.end <= times.start) {
+      errorLabel.textContent = "The end must be after the start.";
       return;
     }
+    // Entries can be planned ahead, but a running timer has started already.
     if (!times.end && times.start.getTime() > Date.now() + MINUTE) {
-      errorLabel.textContent = "The start can't be in the future.";
+      errorLabel.textContent = "A running timer can't start in the future.";
       return;
     }
     void run(() =>

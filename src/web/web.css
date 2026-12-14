@@ -278,10 +278,6 @@ body.web {
   max-width: 420px;
 }
 
-.web .entry-times input {
-  min-width: 0;
-}
-
 .web-settings-header {
   display: flex;
   flex-direction: column;
