@@ -1739,18 +1739,38 @@ button.icon-button {
   font-variant-numeric: tabular-nums;
 }
 
-.entry-times {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+/* Label and inputs share a line while they fit; otherwise the inputs move below the label. */
+.entry-dialog .row:has(.entry-times) {
+  flex-wrap: wrap;
+  row-gap: 6px;
 }
 
+/* Same width for "Start" and "End", so both rows wrap together. */
+.entry-dialog .row:has(.entry-times) > label {
+  min-width: 3em;
+}
+
+/* Needs about 15em (both inputs at their minimum); with less room beside the label it wraps. */
+.entry-times {
+  display: flex;
+  flex: 1 1 15em;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Wide enough for a full date and a time like "12:30 PM", so nothing is cut off. */
 .entry-times input {
-  width: 6.5em;
+  flex: 1 0 5.5em;
+  min-width: 5.5em;
+  max-width: 6.5em;
 }
 
 .entry-times input[type="date"] {
-  width: auto;
+  flex: 3 1 9em;
+  max-width: none;
+  min-width: 9em;
   color: var(--text);
   font: inherit;
 }
