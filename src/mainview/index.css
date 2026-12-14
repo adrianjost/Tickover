@@ -1749,6 +1749,12 @@ button.icon-button {
   width: 6.5em;
 }
 
+.entry-times input[type="date"] {
+  width: auto;
+  color: var(--text);
+  font: inherit;
+}
+
 .entry-duration {
   min-width: 4.5em;
   color: var(--text-secondary);

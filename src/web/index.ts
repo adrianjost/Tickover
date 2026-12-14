@@ -584,7 +584,8 @@ function toCsv(entries: TrackedEntry[]) {
 }
 
 async function exportEntries(format: "csv" | "json") {
-  const to = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  // Everything, planned entries included.
+  const to = "9999-12-31T00:00:00.000Z";
   const entries = await api<TrackedEntry[]>(
     "GET",
     `/api/entries?from=1970-01-01T00:00:00.000Z&to=${encodeURIComponent(to)}`,

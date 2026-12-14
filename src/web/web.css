@@ -278,8 +278,28 @@ body.web {
   max-width: 420px;
 }
 
-.web .entry-times input {
+/* The time fields keep their width; the dates shrink on narrow phones. */
+.web .entry-times {
+  flex: 1;
   min-width: 0;
+  justify-content: flex-end;
+}
+
+.web .entry-times input {
+  flex: none;
+  width: 4.6em;
+}
+
+.web .entry-times input[type="date"] {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  max-width: 10em;
+}
+
+.web .entry-dialog label {
+  flex: none;
+  width: 3em;
 }
 
 .web-settings-header {

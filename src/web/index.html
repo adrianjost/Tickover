@@ -141,25 +141,27 @@
         <h2 id="entry-dialog-title">Time entry</h2>
         <div class="group-box">
           <div class="row">
-            <label for="entry-date">Date</label>
-            <input id="entry-date" type="date" required />
-          </div>
-          <div class="row">
-            <span class="row-label">Time</span>
+            <label for="entry-date">Start</label>
             <span class="entry-times">
+              <input id="entry-date" type="date" required />
               <input
                 id="entry-start"
                 type="text"
                 required
-                aria-label="Start"
+                aria-label="Start time"
                 autocomplete="off"
                 spellcheck="false"
               />
-              <span>–</span>
+            </span>
+          </div>
+          <div class="row">
+            <label for="entry-end-date">End</label>
+            <span class="entry-times">
+              <input id="entry-end-date" type="date" />
               <input
                 id="entry-end"
                 type="text"
-                aria-label="End"
+                aria-label="End time"
                 autocomplete="off"
                 spellcheck="false"
               />
