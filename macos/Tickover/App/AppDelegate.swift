@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   func applicationWillFinishLaunching(_ notification: Notification) {
     launchedAtLogin = LaunchAtLogin.wasLaunchedAsLoginItem()
     NSApp.setActivationPolicy(.accessory)
+    Updater.shared.start()
     NSApp.mainMenu = buildMainMenu()
   }
 
@@ -43,6 +44,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
     settings.target = self
     appMenu.addItem(settings)
+    if let update = Updater.shared.menuItem() {
+      appMenu.addItem(update)
+    }
     appMenu.addItem(.separator())
     appMenu.addItem(
       NSMenuItem(

@@ -38,6 +38,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
       extra.forEach(menu.addItem)
     }
     menu.addItem(.separator())
+    if let update = Updater.shared.menuItem() {
+      menu.addItem(update)
+    }
     menu.addItem(
       NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
   }

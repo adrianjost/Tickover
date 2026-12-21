@@ -31,6 +31,33 @@ jobs:
       - run: bun run typecheck
       - run: bun run format:check
 
+  # Builds the Mac app like a release and checks that it launches.
+  mac-app:
+    needs: check
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      # Also signs an appcast when the secret is available (not on forks or Dependabot pull requests).
+      - run: scripts/build-mac-release.sh 0.0.0 1
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+      - name: Launch
+        run: |
+          app=build/DerivedData/Build/Products/Release/Tickover.app
+          "$app/Contents/MacOS/Tickover" &
+          pid=$!
+          sleep 15
+          kill -0 "$pid" || { echo "Tickover exited on launch"; exit 1; }
+          kill "$pid"
+
   # Pull requests only check that the image builds; main publishes it.
   server-image:
     needs: check
