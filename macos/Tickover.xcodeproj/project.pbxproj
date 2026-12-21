@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		C0FFEE000000000000000011 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = C0FFEE000000000000000012 /* Sparkle */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		C0FFEE000000000000000001 /* Tickover.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Tickover.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +27,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0FFEE000000000000000011 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -66,6 +71,7 @@
 			);
 			name = Tickover;
 			packageProductDependencies = (
+				C0FFEE000000000000000012 /* Sparkle */,
 			);
 			productName = Tickover;
 			productReference = C0FFEE000000000000000001 /* Tickover.app */;
@@ -95,6 +101,9 @@
 			);
 			mainGroup = C0FFEE000000000000000004;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C0FFEE000000000000000013 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C0FFEE000000000000000005 /* Products */;
 			projectDirPath = "";
@@ -207,7 +216,7 @@
 				);
 				MARKETING_VERSION = 0.1.0;
 				ENABLE_DEBUG_DYLIB = NO;
-				OTHER_CODE_SIGN_FLAGS = "--requirements $(SRCROOT)/DebugSigning.req";
+				OTHER_CODE_SIGN_FLAGS = "--requirements $(SRCROOT)/Signing.req";
 				PRODUCT_BUNDLE_IDENTIFIER = "dev.adrianjost.tickover";
 				PRODUCT_MODULE_NAME = Tickover;
 				PRODUCT_NAME = Tickover;
@@ -269,6 +278,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C0FFEE000000000000000013 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.11.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C0FFEE000000000000000012 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0FFEE000000000000000013 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = C0FFEE00000000000000000A /* Project object */;
 }

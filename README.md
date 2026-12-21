@@ -90,7 +90,9 @@ and unzip it, or build the app yourself (see Prerequisites and Build). Then:
    at the top left), and the menu bar shows the total. Turn on Open at login in the settings if
    you like.
 
-To update, replace the app in `/Applications` with a newer release or build.
+Downloaded releases update themselves: they check for a new release daily, install it in the
+background and ask to restart. "Check for Updates…" in the menu bar menu checks right away. Apps you
+build yourself don't update; replace them with a newer build.
 
 ## Self-hosted time tracking
 
@@ -258,9 +260,18 @@ need it as `Authorization: Bearer <token>`. Request bodies must be JSON with
 
 Local builds are ad-hoc signed, so the app is blocked by Gatekeeper on other Macs.
 
-Debug builds are signed with a designated requirement that only checks the bundle identifier
-(`macos/DebugSigning.req`). Choosing "Always Allow" on the Keychain prompt once therefore holds
-across rebuilds. Release builds keep the default requirement.
+Debug builds and the releases CI publishes are signed with a designated requirement that only
+checks the bundle identifier (`macos/Signing.req`). Choosing "Always Allow" on the Keychain prompt
+once therefore holds across rebuilds and updates. `bun run build` keeps the default requirement.
+
+### Releases and updates
+
+Pushing a tag like `v0.2.0` runs `.github/workflows/release.yml`, which builds the app with
+`scripts/build-mac-release.sh` and publishes `Tickover.zip` and `appcast.xml` as a GitHub release.
+Installed apps read the appcast of the latest release through [Sparkle](https://sparkle-project.org)
+and only install an update whose EdDSA signature matches `SUPublicEDKey` in `macos/Info.plist`.
+The matching private key is the `SPARKLE_PRIVATE_KEY` repository secret. If it is lost, generate a
+new key pair, update both, and reinstall the app once by hand.
 
 To distribute, set your team under Signing & Capabilities in Xcode (Developer ID Application),
 then archive and notarize via Product → Archive → Distribute App → Direct Distribution.

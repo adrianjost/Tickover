@@ -9,6 +9,15 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<!-- Sparkle updates. Only release builds from CI set SPARKLE_FEED_URL; other builds never update. -->
+	<key>SUFeedURL</key>
+	<string>$(SPARKLE_FEED_URL)</string>
+	<key>SUPublicEDKey</key>
+	<string>j4Kj54WYyKh58SqVlbh5viSZ9s9VJEkO+pafAFXKunc=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Tickover connects to your self-hosted time tracking server.</string>
 </dict>

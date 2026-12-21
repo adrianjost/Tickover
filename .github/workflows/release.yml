@@ -1,6 +1,7 @@
 name: Release
 
-# Pushing a tag like v0.2.0 builds the Mac app and publishes it as a GitHub release.
+# Pushing a tag like v0.2.0 builds the Mac app and publishes it as a GitHub release, with the
+# appcast that installed apps check for updates (Sparkle).
 on:
   push:
     tags: ["v*"]
@@ -23,17 +24,15 @@ jobs:
       - name: Build
         env:
           TAG: ${{ github.ref_name }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
         run: |
           xcodebuild -version
-          bun run build MARKETING_VERSION="${TAG#v}" CURRENT_PROJECT_VERSION="${{ github.run_number }}"
-      - name: Zip
-        run: |
-          cd build/DerivedData/Build/Products/Release
-          ditto -c -k --keepParent Tickover.app "$GITHUB_WORKSPACE/Tickover.zip"
+          : "${SPARKLE_PRIVATE_KEY:?Set the SPARKLE_PRIVATE_KEY secret to sign updates}"
+          scripts/build-mac-release.sh "${TAG#v}" "${{ github.run_number }}"
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" Tickover.zip --repo "${{ github.repository }}" --title "$TAG" --generate-notes \
-            --notes "The app isn't notarized by Apple. After moving it to Applications, allow it once in System Settings → Privacy & Security → Open Anyway, or run \`xattr -dr com.apple.quarantine /Applications/Tickover.app\`."
+          gh release create "$TAG" build/Tickover.zip build/appcast.xml --repo "${{ github.repository }}" --title "$TAG" --generate-notes \
+            --notes "Installed versions update themselves. For a first install: the app isn't notarized by Apple. After moving it to Applications, allow it once in System Settings → Privacy & Security → Open Anyway, or run \`xattr -dr com.apple.quarantine /Applications/Tickover.app\`."
